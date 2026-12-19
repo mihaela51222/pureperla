@@ -2,27 +2,28 @@
    Mobile-first design system (360px+) */
 
 :root {
-  --bg-page: #faf8f4;
+  --bg-page: #f8f5ef;
   --bg-surface: #ffffff;
-  --bg-soft: #f2ede4;
-  --text-main: #2c2a26;
-  --text-muted: #6b655c;
-  --accent-green: #5b6d5b;
-  --accent-green-dark: #465646;
-  --accent-sage-light: #e8ede6;
-  --accent-beige: #d9cfc1;
-  --border-subtle: #e6dfd4;
+  --bg-soft: #e9e2d6;
+  --text-main: #55483d;
+  --text-muted: #76685b;
+  --accent-sage: #a8b49a;
+  --accent-green: #454d3b;
+  --accent-green-dark: #353b2d;
+  --accent-sage-light: #edf0e8;
+  --accent-beige: #e9e2d6;
+  --border-subtle: #e9e2d6;
   --danger-bg: #fdf1ef;
   --danger-text: #8c3528;
   --danger-border: #efc9c2;
-  --shadow-soft: 0 10px 30px rgba(44, 42, 38, 0.06);
-  --shadow-card: 0 4px 16px rgba(44, 42, 38, 0.05);
+  --shadow-soft: 0 12px 32px rgba(85, 72, 61, 0.08);
+  --shadow-card: 0 6px 20px rgba(85, 72, 61, 0.06);
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --max-width: 1020px;
+  --max-width: 1040px;
 }
 
 *,
@@ -70,7 +71,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 20;
-  background-color: rgba(250, 248, 244, 0.94);
+  background-color: rgba(248, 245, 239, 0.94);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -135,9 +136,9 @@ button {
 }
 
 .nav-link.is-active {
-  color: var(--accent-green-dark);
+  color: var(--accent-green);
   background-color: var(--accent-sage-light);
-  border-color: rgba(91, 109, 91, 0.2);
+  border-color: var(--accent-sage);
 }
 
 /* ---------- Main Container ---------- */
@@ -153,25 +154,34 @@ button {
 /* ---------- Welcome / Hero ---------- */
 
 .hero-card {
-  background: linear-gradient(160deg, var(--bg-surface) 0%, #f7f3ec 100%);
+  background: linear-gradient(160deg, var(--bg-surface) 0%, #f5efe4 100%);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 32px 20px;
+  padding: 28px 20px;
   box-shadow: var(--shadow-soft);
   text-align: center;
 }
 
-.hero-eyebrow {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--accent-green);
-  background-color: var(--accent-sage-light);
-  padding: 5px 12px;
-  border-radius: 999px;
-  margin-bottom: 18px;
+.hero-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.hero-media {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  aspect-ratio: 3 / 2;
+  background-color: var(--bg-soft);
+}
+
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .hero-title {
@@ -255,7 +265,7 @@ button {
 .btn-primary {
   background-color: var(--accent-green);
   color: #ffffff;
-  box-shadow: 0 6px 18px rgba(91, 109, 91, 0.22);
+  box-shadow: 0 6px 18px rgba(69, 77, 59, 0.22);
 }
 
 .btn-primary:hover,
@@ -301,11 +311,26 @@ button {
   margin-bottom: 10px;
 }
 
+.progress-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .progress-text {
   margin: 0;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--accent-green);
+}
+
+.progress-percent {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-green-dark);
+  background-color: var(--accent-sage-light);
+  padding: 2px 8px;
+  border-radius: 999px;
 }
 
 .group-label {
@@ -320,14 +345,24 @@ button {
   background-color: var(--bg-soft);
   border-radius: 999px;
   overflow: hidden;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 
 .progress-fill {
   height: 100%;
   background-color: var(--accent-green);
   border-radius: 999px;
-  transition: width 0.25s ease;
+  transition: width 0.35s ease;
+}
+
+.quiz-greeting {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: var(--accent-green-dark);
+  background-color: var(--bg-soft);
+  border-left: 3px solid var(--accent-green);
+  padding: 8px 12px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .question-title {
@@ -354,6 +389,10 @@ button {
 
 .option-btn {
   width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-align: left;
   background-color: var(--bg-page);
   color: var(--text-main);
@@ -365,11 +404,28 @@ button {
   transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.option-btn::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent-beige);
+  background-color: var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
 .option-btn:hover,
 .option-btn:focus-visible {
   border-color: var(--accent-green);
   background-color: var(--accent-sage-light);
-  outline: none;
+  outline: 2px solid var(--accent-green);
+  outline-offset: 2px;
 }
 
 .option-btn.is-selected {
@@ -378,6 +434,12 @@ button {
   color: var(--accent-green-dark);
   font-weight: 500;
   box-shadow: 0 0 0 1px var(--accent-green);
+}
+
+.option-btn.is-selected::before {
+  content: "✓";
+  background-color: var(--accent-green);
+  border-color: var(--accent-green);
 }
 
 .validation-msg {
@@ -423,6 +485,21 @@ button {
   margin-bottom: 12px;
 }
 
+.journey-complete {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.result-greeting {
+  max-width: 580px;
+  margin: 0 auto 10px;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--accent-green-dark);
+}
+
 .result-title {
   font-family: var(--font-display);
   font-size: 2rem;
@@ -453,6 +530,12 @@ button {
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
 }
 
 .product-image-wrap {
@@ -827,8 +910,264 @@ button {
   }
 }
 
+@media (min-width: 768px) {
+  .hero-card {
+    text-align: left;
+  }
+
+  .hero-layout {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 32px;
+  }
+
+  .hero-text {
+    margin-left: 0;
+  }
+
+  .hero-actions {
+    justify-content: flex-start;
+  }
+}
+
 @media (min-width: 960px) {
   .product-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Accessibility Focus Indicators ---------- */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 2px;
+}
+
+/* ---------- Routine Reveal Animation ---------- */
+
+@keyframes ritualReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-header,
+.reveal-card {
+  animation: ritualReveal 0.45s ease both;
+}
+
+/* ---------- Copy Routine & Manual Fallback ---------- */
+
+.copy-status {
+  margin: 14px auto 0;
+  max-width: 560px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.copy-status.is-success {
+  background-color: #e7f3ea;
+  color: #2f5b3a;
+  border: 1px solid #bfd9c5;
+}
+
+.copy-status.is-error {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.manual-copy-wrap {
+  max-width: 560px;
+  margin: 10px auto 0;
+}
+
+.manual-copy-box {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-beige);
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* ---------- Product Quick View Modal ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgba(44, 42, 38, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(44, 42, 38, 0.22);
+}
+
+.modal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.modal-close {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-beige);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.modal-close:hover {
+  background-color: var(--bg-soft);
+}
+
+.modal-image-wrap {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--bg-soft);
+  margin-bottom: 16px;
+}
+
+.modal-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+
+.modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.modal-size {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.modal-desc {
+  margin: 0 0 16px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-main);
+}
+
+.modal-link {
+  width: 100%;
+}
+
+/* ---------- Daily Skin Ritual & Why Routine ---------- */
+
+.why-routine-box {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-sage);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin-bottom: 26px;
+  box-shadow: var(--shadow-card);
+}
+
+.why-routine-title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--text-main);
+}
+
+.why-routine-text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.ritual-section {
+  margin-bottom: 24px;
+}
+
+.ritual-heading {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 500;
+  margin: 0 0 16px;
+  color: var(--text-main);
+  text-align: center;
+}
+
+.ritual-group {
+  margin-bottom: 24px;
+}
+
+.ritual-subheading {
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-green);
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* ---------- Reduced Motion Support ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

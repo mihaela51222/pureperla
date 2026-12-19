@@ -4,6 +4,24 @@
 const DISCLAIMER_TEXT =
   "Овој советник дава општи предлози за нега, не медицински совет. За проблеми со кожата, консултирајте дерматолог.";
 
+const FLAG_LABELS_MK = {
+  oily: "масна кожа",
+  dry: "сува кожа",
+  tight: "чувство на затегнатост",
+  sensitive: "чувствителна кожа",
+  pores: "проширени пори",
+  peeling: "сувост и лупење",
+  spots: "дамки",
+  blackheads: "затнати пори и црнки",
+  acneRed: "црвени акни",
+  acneWhiteOrNone: "бели или без акни",
+  anyAcne: "акни",
+  under14: "возраст под 14 години",
+  over20: "возраст 20+ години",
+  shortRoutine: "кратка рутина (2–3 мин.)",
+  longRoutine: "подолга рутина (10+ мин.)",
+};
+
 const app = document.getElementById("app");
 const brandLink = document.getElementById("brandLink");
 const navHome = document.getElementById("navHome");
@@ -16,6 +34,7 @@ const NAV_BUTTONS = [navHome, navAdvisor, navCatalogue, navAbout];
 // Quiz state (kept only in memory on this page)
 let currentStep = 0;
 let answers = {};
+let lastProgressPercent = 0;
 
 // Create a DOM element with an optional class name and safe textContent.
 function createEl(tag, className, text) {
@@ -47,6 +66,35 @@ function setActiveNav(activeBtn) {
 function resetQuiz() {
   currentStep = 0;
   answers = {};
+  lastProgressPercent = 0;
+}
+
+// Build a warm, respectful Macedonian greeting using gender and age if provided.
+function getPersonalizedGreeting(userAnswers) {
+  const base = "Добредојдовте во вашиот личен ритуал за нега.";
+  if (!userAnswers) {
+    return base;
+  }
+
+  let genderNote = "";
+  if (userAnswers.gender === "female") {
+    genderNote = " Подготвен со внимание за вас.";
+  } else if (userAnswers.gender === "male") {
+    genderNote = " Прилагоден на вашата секојдневна нега.";
+  }
+
+  let ageNote = "";
+  if (userAnswers.age) {
+    const ageQuestion = QUESTIONS.find((q) => q.id === "age");
+    const ageOption = ageQuestion
+      ? ageQuestion.options.find((opt) => opt.value === userAnswers.age)
+      : null;
+    if (ageOption) {
+      ageNote = ` (Возраст: ${ageOption.label.replace(/\.$/, "")})`;
+    }
+  }
+
+  return `${base}${genderNote}${ageNote}`;
 }
 
 // Render the welcome (home) screen.
@@ -55,17 +103,18 @@ function start() {
   setActiveNav(navHome);
 
   const hero = createEl("section", "hero-card");
+  const layout = createEl("div", "hero-layout");
+  const content = createEl("div", "hero-content");
 
-  const eyebrow = createEl("span", "hero-eyebrow", "Природна нега · Скопје");
   const title = createEl(
     "h1",
     "hero-title",
-    "Pura Perla – Советник за чиста нега на кожата"
+    "Откријте ја вашата совршена skincare рутина"
   );
   const intro = createEl(
     "p",
     "hero-text",
-    "Одговорете на неколку кратки прашања за вашата кожа и добијте персонализиран ритуал од вистински Pura Perla производи."
+    "Одговорете на прашалникот на Pura Perla и добијте персонализиран ритуал со вистински природни производи од puraperla.mk."
   );
 
   const actions = createEl("div", "hero-actions");
@@ -79,6 +128,21 @@ function start() {
 
   actions.appendChild(startBtn);
   actions.appendChild(aboutBtn);
+
+  content.appendChild(title);
+  content.appendChild(intro);
+  content.appendChild(actions);
+  layout.appendChild(content);
+
+  const featuredProduct = PRODUCTS.find((item) => item.image);
+  if (featuredProduct) {
+    const media = createEl("div", "hero-media");
+    const img = createEl("img", "hero-image");
+    img.src = featuredProduct.image;
+    img.alt = `${featuredProduct.name} – Pura Perla`;
+    media.appendChild(img);
+    layout.appendChild(media);
+  }
 
   const highlights = createEl("div", "hero-highlights");
   const items = [
@@ -103,10 +167,7 @@ function start() {
     highlights.appendChild(box);
   });
 
-  hero.appendChild(eyebrow);
-  hero.appendChild(title);
-  hero.appendChild(intro);
-  hero.appendChild(actions);
+  hero.appendChild(layout);
   hero.appendChild(highlights);
 
   app.appendChild(hero);
@@ -116,6 +177,13 @@ function start() {
 function startQuiz() {
   resetQuiz();
   showQuestion(currentStep);
+}
+
+// Return to the questionnaire from results while preserving all existing answers.
+function editAnswers() {
+  const resumeIndex =
+    currentStep >= 0 && currentStep < QUESTIONS.length ? currentStep : 0;
+  showQuestion(resumeIndex);
 }
 
 // Check if the current question has at least one selected answer.
@@ -138,16 +206,33 @@ function showQuestion(index) {
 
   const card = createEl("section", "quiz-card");
 
+  const newPercent = Math.round(((index + 1) / total) * 100);
   const progressRow = createEl("div", "progress-row");
-  progressRow.appendChild(
+  const progressLeft = createEl("div", "progress-left");
+  progressLeft.appendChild(
     createEl("p", "progress-text", `Прашање ${index + 1} од ${total}`)
   );
+  progressLeft.appendChild(
+    createEl("span", "progress-percent", `${newPercent}%`)
+  );
+  progressRow.appendChild(progressLeft);
   progressRow.appendChild(createEl("span", "group-label", question.group));
 
   const track = createEl("div", "progress-track");
+  track.setAttribute("role", "progressbar");
+  track.setAttribute("aria-valuemin", "0");
+  track.setAttribute("aria-valuemax", "100");
+  track.setAttribute("aria-valuenow", String(newPercent));
+  track.setAttribute("aria-label", "Напредок во прашалникот");
+
   const fill = createEl("div", "progress-fill");
-  fill.style.width = `${((index + 1) / total) * 100}%`;
+  fill.style.width = `${lastProgressPercent}%`;
   track.appendChild(fill);
+
+  requestAnimationFrame(() => {
+    fill.style.width = `${newPercent}%`;
+    lastProgressPercent = newPercent;
+  });
 
   const title = createEl("h1", "question-title", question.text);
   const hint = createEl(
@@ -160,6 +245,7 @@ function showQuestion(index) {
 
   const optionsList = createEl("div", "options-list");
   const validationMsg = createEl("p", "validation-msg");
+  validationMsg.setAttribute("role", "alert");
   validationMsg.hidden = true;
 
   question.options.forEach((option) => {
@@ -171,6 +257,7 @@ function showQuestion(index) {
       ? Array.isArray(currentValue) && currentValue.includes(option.value)
       : currentValue === option.value;
 
+    btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
     if (isSelected) {
       btn.classList.add("is-selected");
     }
@@ -197,6 +284,11 @@ function showQuestion(index) {
 
   card.appendChild(progressRow);
   card.appendChild(track);
+  if (answers.gender || answers.age) {
+    card.appendChild(
+      createEl("p", "quiz-greeting", getPersonalizedGreeting(answers))
+    );
+  }
   card.appendChild(title);
   card.appendChild(hint);
   card.appendChild(optionsList);
@@ -217,9 +309,11 @@ function handleOptionClick(question, value, btn, validationMsg) {
     if (current.includes(value)) {
       answers[question.id] = current.filter((item) => item !== value);
       btn.classList.remove("is-selected");
+      btn.setAttribute("aria-pressed", "false");
     } else {
       answers[question.id] = [...current, value];
       btn.classList.add("is-selected");
+      btn.setAttribute("aria-pressed", "true");
     }
     return;
   }
@@ -251,9 +345,7 @@ function goBack() {
 // Validate and move to the next question or result screen.
 function goNext(question, validationMsg) {
   if (!hasAnswer(question)) {
-    validationMsg.textContent = question.multiple
-      ? "Ве молиме изберете барем еден одговор за да продолжите."
-      : "Ве молиме изберете одговор за да продолжите.";
+    validationMsg.textContent = "Ве молиме изберете одговор за да продолжите.";
     validationMsg.hidden = false;
     return;
   }
@@ -369,17 +461,301 @@ function createProductCard(product) {
   }
 
   const footer = createEl("div", "product-footer");
+  const detailsBtn = createEl(
+    "button",
+    "btn btn-secondary btn-small",
+    "Повеќе детали"
+  );
+  detailsBtn.type = "button";
+  detailsBtn.setAttribute(
+    "aria-label",
+    `Повеќе детали за ${product.name}`
+  );
+  detailsBtn.addEventListener("click", () => {
+    openProductModal(product, detailsBtn);
+  });
+
   const link = createEl("a", "btn btn-secondary btn-small", "Види на puraperla.mk");
   link.href = product.url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
+  link.setAttribute("aria-label", `Види го ${product.name} на puraperla.mk`);
 
+  footer.appendChild(detailsBtn);
   footer.appendChild(link);
   body.appendChild(footer);
 
   card.appendChild(imgWrap);
   card.appendChild(body);
   return card;
+}
+
+// Open an accessible quick-view modal with full real product details from PRODUCTS.
+function openProductModal(product, triggerBtn) {
+  const overlay = createEl("div", "modal-overlay");
+  const dialog = createEl("div", "modal-dialog");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "modalProductTitle");
+
+  const topBar = createEl("div", "modal-topbar");
+  if (product.collection) {
+    topBar.appendChild(createEl("span", "collection-pill", product.collection));
+  }
+  const closeBtn = createEl("button", "modal-close", "Затвори ✕");
+  closeBtn.type = "button";
+  closeBtn.setAttribute("aria-label", "Затвори детали за производот");
+  topBar.appendChild(closeBtn);
+  dialog.appendChild(topBar);
+
+  if (product.image) {
+    const imgWrap = createEl("div", "modal-image-wrap");
+    const img = createEl("img", "modal-image");
+    img.src = product.image;
+    img.alt = product.name;
+    imgWrap.appendChild(img);
+    dialog.appendChild(imgWrap);
+  }
+
+  const title = createEl("h2", "modal-title", product.name);
+  title.id = "modalProductTitle";
+  dialog.appendChild(title);
+
+  const metaRow = createEl("div", "modal-meta");
+  if (product.size) {
+    metaRow.appendChild(createEl("span", "modal-size", product.size));
+  }
+  if (typeof product.inStock === "boolean") {
+    metaRow.appendChild(
+      createEl(
+        "span",
+        product.inStock ? "stock-pill in-stock" : "stock-pill out-of-stock",
+        product.inStock ? "На залиха" : "Моментално нема на залиха"
+      )
+    );
+  }
+  if (metaRow.childNodes.length > 0) {
+    dialog.appendChild(metaRow);
+  }
+
+  if (product.description) {
+    dialog.appendChild(createEl("p", "modal-desc", product.description));
+  }
+
+  if (product.url) {
+    const link = createEl("a", "btn btn-primary modal-link", "Види на puraperla.mk");
+    link.href = product.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    dialog.appendChild(link);
+  }
+
+  overlay.appendChild(dialog);
+  document.body.appendChild(overlay);
+
+  const focusable = Array.from(
+    dialog.querySelectorAll(
+      'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    )
+  );
+  if (focusable.length > 0) {
+    focusable[0].focus();
+  }
+
+  const closeModal = () => {
+    document.removeEventListener("keydown", onKeyDown);
+    if (overlay.parentNode) {
+      overlay.parentNode.removeChild(overlay);
+    }
+    if (triggerBtn && typeof triggerBtn.focus === "function") {
+      triggerBtn.focus();
+    }
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeModal();
+      return;
+    }
+
+    if (event.key === "Tab" && focusable.length > 0) {
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  };
+
+  closeBtn.addEventListener("click", closeModal);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) {
+      closeModal();
+    }
+  });
+  document.addEventListener("keydown", onKeyDown);
+}
+
+// Format the recommended routine as plain Macedonian text for copying.
+function formatRoutineText(routine) {
+  const lines = ["МОЈОТ ЛИЧЕН РИТУАЛ", ""];
+
+  routine.products.forEach((product, index) => {
+    lines.push(`Производ ${index + 1}: ${product.name}`);
+    if (product.collection) {
+      lines.push(`Колекција: ${product.collection}`);
+    }
+    if (product.url) {
+      lines.push(`Линк: ${product.url}`);
+    }
+    lines.push("");
+  });
+
+  lines.push("Pura Perla – Clean Skin Ritual Advisor");
+  return lines.join("\n");
+}
+
+// Copy the formatted routine to clipboard, with a manual fallback if copying fails.
+async function copyRoutine(routine, statusEl, manualWrap) {
+  const text = formatRoutineText(routine);
+  while (manualWrap.firstChild) {
+    manualWrap.removeChild(manualWrap.firstChild);
+  }
+  manualWrap.hidden = true;
+
+  let copied = false;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (error) {
+      copied = false;
+    }
+  }
+
+  if (!copied) {
+    try {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      copied = document.execCommand("copy");
+      document.body.removeChild(temp);
+    } catch (error) {
+      copied = false;
+    }
+  }
+
+  if (copied) {
+    statusEl.className = "copy-status is-success";
+    statusEl.textContent = "Рутината е успешно копирана!";
+    statusEl.hidden = false;
+    return;
+  }
+
+  statusEl.className = "copy-status is-error";
+  statusEl.textContent =
+    "Автоматското копирање не успеа. Означете го и копирајте го текстот подолу рачно.";
+  statusEl.hidden = false;
+
+  const box = createEl("textarea", "manual-copy-box");
+  box.readOnly = true;
+  box.rows = 6;
+  box.value = text;
+  box.setAttribute("aria-label", "Текст на препорачаната рутина");
+  manualWrap.appendChild(box);
+  manualWrap.hidden = false;
+  box.select();
+}
+
+// Build a factual Macedonian explanation for why the routine was selected.
+function getRoutineExplanation(routine, userAnswers) {
+  if (!routine || routine.id === "basic") {
+    if (userAnswers && userAnswers.skinType === "normal") {
+      return "Според вашиот избор за нормален тип на кожа, прашалникот завршува рано и се препорачува основната рутина на Pura Perla (GLOWY SKIN SERUM и THE ULTIMATE HYALURONIC MOISTURIZER).";
+    }
+    return "Вашите одговори не се совпаѓаат со некој од 6-те специфични сетови во матрицата на Pura Perla, па затоа се препорачува основната рутина на брендот.";
+  }
+
+  const matchedSet = ROUTINE_SETS.find((set) => set.id === routine.id);
+  if (!matchedSet) {
+    return "Оваа рутина е избрана според вашите одговори и матрицата за одлучување на Pura Perla.";
+  }
+
+  const matchedReasons = matchedSet.needs
+    .map((flag) => FLAG_LABELS_MK[flag])
+    .filter((label) => label !== undefined);
+
+  if (matchedReasons.length === 0) {
+    return `Избрана е Рутина сет ${matchedSet.id} според вашите одговори.`;
+  }
+
+  return `Избрана е Рутина сет ${matchedSet.id} затоа што вашите одговори ги исполнуваат условите од матрицата: ${matchedReasons.join(", ")}.`;
+}
+
+// Group recommended products strictly by explicit morning/evening info in PRODUCTS.
+function createRitualSections(products) {
+  const wrapper = createEl("section", "ritual-section");
+  wrapper.appendChild(
+    createEl("h2", "ritual-heading", "Вашиот дневен skin ritual")
+  );
+
+  const morningProducts = [];
+  const eveningProducts = [];
+  const generalProducts = [];
+
+  products.forEach((product) => {
+    const desc = (product.description || "").toLowerCase();
+    const hasMorning = desc.includes("наутро");
+    const hasEvening = desc.includes("навечер");
+
+    if (hasMorning && !hasEvening) {
+      morningProducts.push(product);
+    } else if (hasEvening && !hasMorning) {
+      eveningProducts.push(product);
+    } else {
+      generalProducts.push(product);
+    }
+  });
+
+  const groups = [];
+  if (morningProducts.length > 0) {
+    groups.push({ title: "Утринска нега", items: morningProducts });
+  }
+  if (eveningProducts.length > 0) {
+    groups.push({ title: "Вечерна нега", items: eveningProducts });
+  }
+  if (generalProducts.length > 0) {
+    groups.push({ title: "Препорачани производи", items: generalProducts });
+  }
+
+  let cardIndex = 0;
+  groups.forEach((group) => {
+    const groupBox = createEl("div", "ritual-group");
+    groupBox.appendChild(createEl("h3", "ritual-subheading", group.title));
+
+    const grid = createEl("div", "product-grid");
+    group.items.forEach((product) => {
+      const card = createProductCard(product);
+      card.classList.add("reveal-card");
+      card.style.animationDelay = `${cardIndex * 80}ms`;
+      cardIndex += 1;
+      grid.appendChild(card);
+    });
+
+    groupBox.appendChild(grid);
+    wrapper.appendChild(groupBox);
+  });
+
+  return wrapper;
 }
 
 // Render the personalized result screen with routine cards and disclaimer.
@@ -390,7 +766,12 @@ function showResult(userAnswers) {
   const routine = getRoutine(userAnswers);
   const isBasic = routine.id === "basic";
 
-  const header = createEl("section", "result-header");
+  const header = createEl("section", "result-header reveal-header");
+  const journeyNote =
+    userAnswers.skinType === "normal"
+      ? "Прашалникот заврши рано · Нормална кожа (3 од 16)"
+      : "Завршено · 16 од 16 прашања";
+  header.appendChild(createEl("p", "journey-complete", journeyNote));
   header.appendChild(
     createEl(
       "span",
@@ -399,7 +780,10 @@ function showResult(userAnswers) {
     )
   );
   header.appendChild(
-    createEl("h1", "result-title", "Вашиот Pura Perla ритуал за нега")
+    createEl("h1", "result-title", "Твојот личен ритуал")
+  );
+  header.appendChild(
+    createEl("p", "result-greeting", getPersonalizedGreeting(userAnswers))
   );
   header.appendChild(
     createEl(
@@ -415,11 +799,16 @@ function showResult(userAnswers) {
 
   app.appendChild(header);
 
-  const grid = createEl("section", "product-grid");
-  routine.products.forEach((product) => {
-    grid.appendChild(createProductCard(product));
-  });
-  app.appendChild(grid);
+  const whySection = createEl("section", "why-routine-box");
+  whySection.appendChild(
+    createEl("h2", "why-routine-title", "Зошто ја избравме оваа рутина?")
+  );
+  whySection.appendChild(
+    createEl("p", "why-routine-text", getRoutineExplanation(routine, userAnswers))
+  );
+  app.appendChild(whySection);
+
+  app.appendChild(createRitualSections(routine.products));
 
   if (routine.missing.length > 0) {
     const missingBox = createEl("div", "missing-note");
@@ -445,8 +834,34 @@ function showResult(userAnswers) {
   const disclaimer = createEl("p", "disclaimer-box", DISCLAIMER_TEXT);
   app.appendChild(disclaimer);
 
+  const copyStatus = createEl("p", "copy-status");
+  copyStatus.setAttribute("role", "status");
+  copyStatus.setAttribute("aria-live", "polite");
+  copyStatus.hidden = true;
+
+  const manualWrap = createEl("div", "manual-copy-wrap");
+  manualWrap.hidden = true;
+
   const actions = createEl("div", "result-actions");
-  const restartBtn = createEl("button", "btn btn-primary", "Почни одново");
+  const copyBtn = createEl(
+    "button",
+    "btn btn-primary",
+    "Копирај ја мојата рутина"
+  );
+  copyBtn.type = "button";
+  copyBtn.addEventListener("click", () => {
+    copyRoutine(routine, copyStatus, manualWrap);
+  });
+
+  const editBtn = createEl(
+    "button",
+    "btn btn-secondary",
+    "Измени ги одговорите"
+  );
+  editBtn.type = "button";
+  editBtn.addEventListener("click", editAnswers);
+
+  const restartBtn = createEl("button", "btn btn-secondary", "Почни одново");
   restartBtn.type = "button";
   restartBtn.addEventListener("click", () => {
     resetQuiz();
@@ -460,9 +875,13 @@ function showResult(userAnswers) {
   catalogueBtn.type = "button";
   catalogueBtn.addEventListener("click", showCatalogue);
 
+  actions.appendChild(copyBtn);
+  actions.appendChild(editBtn);
   actions.appendChild(restartBtn);
   actions.appendChild(catalogueBtn);
   app.appendChild(actions);
+  app.appendChild(copyStatus);
+  app.appendChild(manualWrap);
 }
 
 // Fetch live weather for a city using Open-Meteo APIs, with SAMPLE_WEATHER fallback.
@@ -721,7 +1140,7 @@ function showCatalogue() {
 
     if (matched.length === 0) {
       resultsWrap.appendChild(
-        createEl("div", "empty-state", "Нема производи")
+        createEl("div", "empty-state", "Не се пронајдени производи.")
       );
       return;
     }
